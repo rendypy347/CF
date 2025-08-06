@@ -1,0 +1,33 @@
+addEventListener("fetch", event => {
+  return event.respondWith(handleRequest(event.request))
+})
+
+const ORIGIN = "https://link"
+
+async function handleRequest(request) {
+  const url = new URL(request.url)
+  const targetPath = url.pathname
+  const targetUrl = `${ORIGIN}${targetPath}`
+
+  const spoofedHeaders = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+    "Referer": "https://cdn.turboviplay.com/",
+    "Origin": "https://cdn.turboviplay.com"
+  }
+
+  const response = await fetch(targetUrl, {
+    method: "GET",
+    headers: spoofedHeaders,
+  })
+
+  const newHeaders = new Headers(response.headers)
+  newHeaders.set("Access-Control-Allow-Origin", "*")
+  newHeaders.set("Access-Control-Allow-Headers", "*")
+  newHeaders.set("Access-Control-Allow-Methods", "GET,HEAD,OPTIONS")
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: newHeaders
+  })
+}
